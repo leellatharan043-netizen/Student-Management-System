@@ -2,7 +2,11 @@ package com.leellatharan.sms;
 
 import com.leellatharan.sms.util.InputHandler;
 
+import Database.DBConnection;
+
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,12 +14,17 @@ import java.util.Scanner;
 
 import Model.Fee;
 import Model.Student;
+import Repository.FeeRepository;
+import Repository.FeeRepositoryImpl;
+import Repository.FeeRepositoryMySQL;
+import Repository.StudentRepository;
+import Repository.StudentRepositoryImpl;
+import Repository.StudentRepositoryMySQL;
 import Service.StudentService;
-
+import enums.StudentStatus;
 import enums.UserRole;
+import jdk.internal.org.jline.terminal.TerminalBuilder.SystemOutput;
 
-import Manager.FeeManager;
-import Manager.StudentManager;
 
 public class Main {
 
@@ -87,18 +96,21 @@ public class Main {
 
     public static void main(String[] args)
     {
+    
+    	try(Connection connection=DBConnection.getConnection())
+    	{
+        
+        
 
-        Map<Integer, Student> studentMap = new HashMap<>();
-        Map<Integer, Fee> feeMap = new HashMap<>();
+       
+       StudentRepository studentRepository=new StudentRepositoryMySQL(connection);
+	
 
-        StudentManager studentManager =
-                new StudentManager(studentMap);
-
-        FeeManager feeManager =
-                new FeeManager(feeMap);
+        FeeRepository feeRepository =
+                new FeeRepositoryMySQL(connection);
 
         StudentService studentService =
-                new StudentService(studentManager, feeManager);
+                new StudentService(studentRepository, feeRepository);
 
 
         Scanner sc = new Scanner(System.in);
@@ -143,7 +155,7 @@ public class Main {
                     Fee fee =
                             new Fee(studentId, totalAmount, paidAmount);
 
-                    feeManager.addFee(fee);
+                    studentService.addFee(fee);
 
                     success("Fee added successfully.");
                 }
@@ -355,6 +367,12 @@ public class Main {
         }
 
         sc.close();
-
+        
+   
     }
+    
+    catch (SQLException e) {
+        e.printStackTrace();
+    }
+}
 }

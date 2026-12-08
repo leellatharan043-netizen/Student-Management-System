@@ -2,36 +2,37 @@ package Service;
 
 import Model.Fee;
 import Model.Student;
+import Repository.StudentRepository;
 
+import com.leellatharan.sms.FeeNotFoundException;
 import com.leellatharan.sms.StudentNotEnrolledException;
-import com.leellatharan.sms.StudentNotFoundException;
 import com.leellatharan.sms.UnauthorizedAccessException;
 import java.util.List;
-import Manager.FeeManager;
-import Manager.StudentManager;
+import Repository.FeeRepository;
 import enums.FeeStatus;
 import enums.StudentStatus;
 import enums.UserRole;
 
 public class StudentService {
 
-private final StudentManager studentManager;
-private final FeeManager feeManager;
+private final StudentRepository studentRepository;
+private final FeeRepository feeRepository;
 	
-	public StudentService(StudentManager studentManager,FeeManager feeManager)
+	public StudentService(StudentRepository studentRepository,FeeRepository feeRepository)
 	{
-		this.studentManager=studentManager;
-		this.feeManager=feeManager;
+		this.studentRepository=studentRepository;
+		this.feeRepository=feeRepository;
 	}
 	
 	public void addStudent(Student student)
 	{
 		if(student==null)
 			throw new IllegalArgumentException("Student cannot be null");
+		Fee fee;
 		
-		Fee fee=feeManager.findFeeByStudentId(student.getStudentId());
-		
-		if(fee==null)
+		try {
+		 fee=feeRepository.findByStudentId(student.getStudentId());
+		}catch(FeeNotFoundException e)
 		{
 			throw new StudentNotEnrolledException("Student not enrolled:Fee details not found");
 		}
@@ -42,7 +43,7 @@ private final FeeManager feeManager;
 			throw new StudentNotEnrolledException("Student not enrolled:Fees not paid");
 		}
 		
-		studentManager.addStudent(student);
+		studentRepository.save(student);
 		
 	}
 	
@@ -53,10 +54,7 @@ private final FeeManager feeManager;
   			throw new UnauthorizedAccessException("Only faculty is allowed to access.");
   		}
   		
-  		Student student=studentManager.findStudentById(id);
-  		
-  		if(student==null)
-  			throw new StudentNotFoundException("Student does not exist");
+  		Student student=studentRepository.findById(id);
   		
   		return student;
   		
@@ -65,12 +63,7 @@ private final FeeManager feeManager;
 	
 	public void deactivateStudent(int id)
 	{
-		Student student=studentManager.findStudentById(id);
-		
-		if(student==null)
-		{
-			throw new StudentNotFoundException("Student does not exist");
-		}
+		Student student=studentRepository.findById(id);
 		
 		if(student.getStatus()==StudentStatus.INACTIVE)
 		{
@@ -79,23 +72,32 @@ private final FeeManager feeManager;
 		
 		Student inactiveStudent=student.deactivate();
 		
-		studentManager.updateStudent(id, inactiveStudent);
+		studentRepository.update(inactiveStudent);
 		
 	}
 	
-	public void updateStudent(int StudentId,String name,int age,String email)
+	public void updateStudent(int id,String name,int age,String email)
 	{
-		Student existingStudent =studentManager.findStudentById(StudentId);
+		Student existingStudent =studentRepository.findById(id);
 		
-		if(existingStudent==null)
-			throw new StudentNotFoundException("Student does not exist");
 		
 		Student newStudent=existingStudent.updateDetails(name, age, email);
 		
-		studentManager.updateStudent(StudentId, newStudent);
+		studentRepository.update(newStudent);
 	}
 	
 	public List<Student> getAllStudents(){
-		return studentManager.getAllStudents();
+		return studentRepository.findAll();
+	}
+	
+	
+	public void addFee(Fee fee)
+	{
+		if(fee==null)
+		{
+			throw new IllegalArgumentException("Fee cannot be null");
+		}
+		
+		feeRepository.save(fee);
 	}
 }

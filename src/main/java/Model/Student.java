@@ -13,6 +13,11 @@ public class Student {
 	private final String email;
 	private final StudentStatus status;
 	
+	public static Student fromDatabase(int studentId,String name,int age,String email,StudentStatus status)
+	{
+		return new Student(studentId,name,age,email,status);
+	}
+	
 	public Student(int studentId,String name,int age,String email)
 	{
 		this(studentId,name,age,email,StudentStatus.ACTIVE);
