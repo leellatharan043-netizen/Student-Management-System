@@ -7,6 +7,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.leellatharan.sms.DuplicateFeeException;
+import com.leellatharan.sms.DuplicateStudentException;
 import com.leellatharan.sms.FeeNotFoundException;
 
 import Model.Fee;
@@ -38,6 +40,10 @@ public class FeeRepositoryMySQL implements FeeRepository {
     		}
     	}catch(SQLException e)
     	{
+    		if(e.getErrorCode()==1062)
+			{
+				throw new DuplicateFeeException("Duplicate fee entry is not allowed",e);
+			}
     		throw new RuntimeException("Failed to save fee details",e);
     	}
     }

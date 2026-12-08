@@ -6,5 +6,9 @@ public class DuplicateFeeException extends RuntimeException{
 	{
 		super(message);
 	}
+	public DuplicateFeeException(String message,Throwable cause)
+	{
+		super(message,cause);
+	}
 	
 }

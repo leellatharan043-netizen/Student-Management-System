@@ -5,7 +5,9 @@ import Model.Student;
 import Repository.StudentRepository;
 
 import com.leellatharan.sms.FeeNotFoundException;
+import com.leellatharan.sms.StudentAlreadyInactiveException;
 import com.leellatharan.sms.StudentNotEnrolledException;
+import com.leellatharan.sms.StudentUpdateNotAllowedException;
 import com.leellatharan.sms.UnauthorizedAccessException;
 import java.util.List;
 import Repository.FeeRepository;
@@ -67,7 +69,7 @@ private final FeeRepository feeRepository;
 		
 		if(student.getStatus()==StudentStatus.INACTIVE)
 		{
-			return;
+			throw new StudentAlreadyInactiveException("Student is already inactive.");
 		}
 		
 		Student inactiveStudent=student.deactivate();
@@ -79,7 +81,10 @@ private final FeeRepository feeRepository;
 	public void updateStudent(int id,String name,int age,String email)
 	{
 		Student existingStudent =studentRepository.findById(id);
-		
+		if(existingStudent.getStatus() == StudentStatus.INACTIVE)
+		{
+		    throw new StudentUpdateNotAllowedException("Inactive student cannot be updated");
+		}
 		
 		Student newStudent=existingStudent.updateDetails(name, age, email);
 		

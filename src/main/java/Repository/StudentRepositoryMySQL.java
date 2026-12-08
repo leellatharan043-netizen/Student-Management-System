@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.leellatharan.sms.DuplicateStudentException;
 import com.leellatharan.sms.StudentNotFoundException;
 
 import Model.Student;
@@ -43,6 +44,18 @@ public class StudentRepositoryMySQL implements StudentRepository {
 			}
 		}catch(SQLException e)
 		{
+			if(e.getErrorCode()==1062)
+			{
+				if(e.getMessage().contains("students.PRIMARY"))
+				{
+					throw new DuplicateStudentException("Duplicate student entry is not allowed",e);
+				}
+				
+				else if(e.getMessage().contains("students.email"))
+				{
+					throw new DuplicateStudentException("Duplicate email entry is not allowed",e);
+				}
+			}
 			throw new RuntimeException("Failed to save student", e);
 		}
 	}
@@ -134,6 +147,7 @@ public class StudentRepositoryMySQL implements StudentRepository {
 		}
 		catch(SQLException e)
 		{
+			
 			throw new RuntimeException("Failed to delete student", e);
 		}
 	}

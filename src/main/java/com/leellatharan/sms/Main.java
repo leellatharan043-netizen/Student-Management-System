@@ -23,7 +23,7 @@ import Repository.StudentRepositoryMySQL;
 import Service.StudentService;
 import enums.StudentStatus;
 import enums.UserRole;
-import jdk.internal.org.jline.terminal.TerminalBuilder.SystemOutput;
+
 
 
 public class Main {
@@ -198,7 +198,7 @@ public class Main {
                     success("Student enrolled successfully.");
                 }
                 catch(InvalidStudentException |
-                      StudentNotEnrolledException e)
+                      StudentNotEnrolledException |DuplicateStudentException e )
                 {
                     error(e.getMessage());
                 }
@@ -310,9 +310,9 @@ public class Main {
                 {
                     error(e.getMessage());
                 }
-                catch(IllegalArgumentException e)
+                catch(InvalidStudentException|StudentUpdateNotAllowedException e)
                 {
-                    error("Enter valid student data.");
+                    error(e.getMessage());
                 }
 
                 break;
@@ -336,7 +336,7 @@ public class Main {
 
                     success("Student deactivated successfully.");
                 }
-                catch(StudentNotFoundException e)
+                catch(StudentNotFoundException|StudentAlreadyInactiveException e)
                 {
                     error(e.getMessage());
                 }

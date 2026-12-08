@@ -63,7 +63,7 @@ public class Student {
 	
 	private static void validateAge(int age)
 	{
-		if(age<=0 || age>100)
+		if(age<=0 || age>=100)
 			throw new InvalidStudentException("Student age must be positive and under 100");
 	}
 	

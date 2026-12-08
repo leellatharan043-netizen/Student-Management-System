@@ -6,4 +6,8 @@ public class DuplicateStudentException extends RuntimeException {
 	{
 		super(message);
 	}
+	public DuplicateStudentException(String message,Throwable cause)
+	{
+		super(message,cause);
+	}
 }
